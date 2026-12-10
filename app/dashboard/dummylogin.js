@@ -76,7 +76,7 @@ export default function DummyLogin() {
           </button>
 
           <p className="text-center text-xs text-gray-500">
-            Dummy credentials: admin@example.com / password123
+            Dummy credentials: admin / password123
           </p>
         </form>
       </div>

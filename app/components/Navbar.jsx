@@ -6,6 +6,9 @@ const navLinks = [
   { name: "Home", href: "/" },
   { name: "About", href: "/about" },
   { name: "Products", href: "/products" },
+  { name: "Suppliers", href: "/suppliers" },
+  { name: "Customers", href: "/customers" },
+  { name: "Categories", href: "/categories" },
   { name: "Contact", href: "/contact" },
 ];
 
@@ -35,6 +38,9 @@ export default function Navbar() {
             <Link href="/products" className="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors">
               Get Started
             </Link>
+            <button className="text-sm font-medium text-red-600 hover:text-red-800 hover:underline transition-colors">
+              Sign Out
+            </button>
           </div>
         </div>
       </div>
