@@ -21,7 +21,7 @@ export default function Footer() {
     <footer className="border-t mt-auto py-12 bg-white">
       <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-600">
         <div className="font-bold tracking-tight flex items-center gap-2 text-gray-900">
-          <span className="text-indigo-600">K</span>han Electronics
+          <span className="text-indigo-600"></span>khan Electronics
         </div>
         <p>
           {year !== null ? `© ${year} Khan Electronics.` : "© Khan Electronics."} All rights
