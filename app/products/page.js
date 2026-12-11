@@ -3,104 +3,120 @@
 import { useEffect, useState } from "react";
 import Navbar from "@/app/components/Navbar";
 import Footer from "@/app/components/Footer";
-import Product from "@/app/components/Product";
+import ProductCard from "@/app/components/Product";
 
-const fallbackProducts = [
-  { _id: "1", name: "Premium Headphones", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80", detail: "Wireless noise-cancelling headphones with 30-hour battery life.", price: 299, category: "Electronics" },
-  { _id: "2", name: "Smart Watch", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&q=80", detail: "Fitness tracking smartwatch with heart rate and GPS.", price: 199, category: "Electronics" },
-  { _id: "3", name: "Leather Backpack", image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&q=80", detail: "Durable leather backpack with laptop compartment.", price: 149, category: "Accessories" },
-  { _id: "4", name: "Running Shoes", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&q=80", detail: "Lightweight running shoes with cushioned sole.", price: 129, category: "Footwear" },
-  { _id: "5", name: "Coffee Mug", image: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=400&q=80", detail: "Ceramic coffee mug with ergonomic handle.", price: 25, category: "Home" },
-  { _id: "6", name: "Desk Lamp", image: "https://images.unsplash.com/photo-1507473885765-e6ed057ab6fe?w=400&q=80", detail: "LED desk lamp with adjustable brightness.", price: 59, category: "Home" },
-];
+const emptyProduct = { name: "", image: "", detail: "", price: "", category: "General" };
 
 export default function Products() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState(emptyProduct);
   const [selectedCategory, setSelectedCategory] = useState("All");
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/products", { signal: controller.signal })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.data && data.data.length > 0) {
-          setProducts(data.data);
-        } else {
-          setProducts(fallbackProducts);
+
+    const loadProducts = async () => {
+      try {
+        const response = await fetch("/api/products", { signal: controller.signal });
+        const result = await response.json();
+        if (!response.ok || !result.success || !Array.isArray(result.data)) {
+          throw new Error(result.error || "Could not load products.");
         }
-        setLoading(false);
-      })
-      .catch(() => {
-        setProducts(fallbackProducts);
-        setLoading(false);
-      });
+        setProducts(result.data);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setLoadError(error.message || "Could not load products.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+
+    loadProducts();
     return () => controller.abort();
   }, []);
 
-  const categories = ["All", ...new Set(products.map((p) => p.category))];
-  const filtered =
-    selectedCategory === "All"
-      ? products
-      : products.filter((p) => p.category === selectedCategory);
+  const handleAddProduct = async (event) => {
+    event.preventDefault();
+    setSaveError("");
+    setSaving(true);
+
+    try {
+      const response = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, price: Number(form.price) }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Could not save product.");
+      }
+
+      setProducts((current) => [result.data, ...current]);
+      setForm(emptyProduct);
+    } catch (error) {
+      setSaveError(error.message || "Could not save product. Check your database connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const categories = ["All", ...new Set(products.map((item) => item.category))];
+  const filtered = selectedCategory === "All"
+    ? products
+    : products.filter((item) => item.category === selectedCategory);
 
   return (
     <main className="min-h-screen flex flex-col bg-gradient-to-b from-pink-50 to-white">
       <Navbar />
-
       <section className="px-4 py-16">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold tracking-tight mb-4 bg-gradient-to-r from-pink-600 to-rose-500 bg-clip-text text-transparent">
-              Products
-            </h1>
-            <p className="text-gray-600 text-lg">
-              Browse our collection of featured products.
-            </p>
+            <h1 className="text-4xl font-bold tracking-tight mb-4 bg-gradient-to-r from-pink-600 to-rose-500 bg-clip-text text-transparent">Products</h1>
+            <p className="text-gray-600 text-lg">Add products to your inventory and use them in purchase orders.</p>
           </div>
 
-          {!loading && (
-            <div className="flex flex-wrap justify-center gap-2 mb-8">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                    selectedCategory === cat
-                      ? "bg-pink-600 text-white"
-                      : "bg-white text-gray-700 border hover:bg-pink-50"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="bg-white rounded-xl shadow-sm border border-pink-100 p-8 mb-12">
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">Add New Product</h2>
+            <form onSubmit={handleAddProduct} className="grid md:grid-cols-2 gap-4">
+              <input aria-label="Product name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name" className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900" required />
+              <input aria-label="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Category" className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900" required />
+              <input aria-label="Image URL" type="url" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="Image URL (https://...)" className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900" required />
+              <input aria-label="Selling price" type="number" min="0" step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="Selling price" className="w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900" required />
+              <textarea aria-label="Product details" value={form.detail} onChange={(e) => setForm({ ...form, detail: e.target.value })} placeholder="Product details" rows={3} className="md:col-span-2 w-full rounded-lg border border-gray-300 px-4 py-2 text-gray-900" required />
+              {saveError && <p role="alert" className="md:col-span-2 text-sm text-red-700">{saveError}</p>}
+              <button type="submit" disabled={saving} className="md:col-span-2 justify-self-start rounded-lg bg-pink-600 px-6 py-2 font-medium text-white hover:bg-pink-700 disabled:opacity-60">
+                {saving ? "Saving product..." : "Save product"}
+              </button>
+            </form>
+          </div>
 
-          {loading && (
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-pink-500 border-t-transparent" />
-              <p className="mt-4 text-gray-600">Loading products...</p>
-            </div>
-          )}
+          {loading && <p className="py-8 text-center text-gray-600">Loading products...</p>}
+          {!loading && loadError && <p role="alert" className="py-8 text-center text-red-700">{loadError}</p>}
+          {!loading && !loadError && products.length === 0 && <p className="py-8 text-center text-gray-600">No saved products yet. Add one above; it will then be available in Purchases.</p>}
 
-          {!loading && filtered.length > 0 && (
-            <div className="grid md:grid-cols-3 gap-6">
-              {filtered.map((product) => (
-                <Product
-                  key={product._id}
-                  name={product.name}
-                  src={product.image}
-                  detail={product.detail}
-                  category={product.category}
-                  price={product.price}
-                />
-              ))}
-            </div>
+          {!loading && !loadError && products.length > 0 && (
+            <>
+              <div className="flex flex-wrap justify-center gap-2 mb-8">
+                {categories.map((category) => (
+                  <button key={category} onClick={() => setSelectedCategory(category)} className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedCategory === category ? "bg-pink-600 text-white" : "bg-white text-gray-700 border hover:bg-pink-50"}`}>
+                    {category}
+                  </button>
+                ))}
+              </div>
+              <div className="grid md:grid-cols-3 gap-6">
+                {filtered.map((item) => (
+                  <ProductCard key={item._id} name={item.name} src={item.image} detail={item.detail} category={item.category} price={item.price} />
+                ))}
+              </div>
+            </>
           )}
         </div>
       </section>
-
       <Footer />
     </main>
   );

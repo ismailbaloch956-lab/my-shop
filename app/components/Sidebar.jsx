@@ -9,6 +9,7 @@ const navItems = [
   { name: "Products", href: "/products", icon: "📦" },
   { name: "Suppliers", href: "/suppliers", icon: "🏭" },
   { name: "Customers", href: "/customers", icon: "👥" },
+  { name: "Purchases", href: "/purchases", icon: "🛒" },
   { name: "Categories", href: "/categories", icon: "🏷️" },
   { name: "About", href: "/about", icon: "ℹ️" },
   { name: "Contact", href: "/contact", icon: "📞" },
