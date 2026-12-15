@@ -162,6 +162,20 @@ export default function Dashboard() {
                   <span className="text-sm font-medium">Sales</span>
                 </a>
                 <a
+                  href="/inventory"
+                  className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg border border-gray-200 text-teal-600 hover:bg-teal-50 hover:border-teal-200 transition-colors"
+                >
+                  <span className="text-2xl">📋</span>
+                  <span className="text-sm font-medium">Inventory</span>
+                </a>
+                <a
+                  href="/brands"
+                  className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg border border-gray-200 text-amber-600 hover:bg-amber-50 hover:border-amber-200 transition-colors"
+                >
+                  <span className="text-2xl">🏷️</span>
+                  <span className="text-sm font-medium">Brands</span>
+                </a>
+                <a
                   href="/categories"
                   className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg border border-gray-200 text-pink-600 hover:bg-pink-50 hover:border-pink-200 transition-colors"
                 >

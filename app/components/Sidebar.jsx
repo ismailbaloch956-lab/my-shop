@@ -11,7 +11,8 @@ const navItems = [
   { name: "Customers", href: "/customers", icon: "👥" },
   { name: "Sales", href: "/sales", icon: "💰" },
   { name: "Purchases", href: "/purchases", icon: "🛒" },
-  { name: "Categories", href: "/categories", icon: "🏷️" },
+  { name: "Inventory", href: "/inventory", icon: "📋" },
+  { name: "Brands", href: "/brands", icon: "🏷️" },
   { name: "About", href: "/about", icon: "ℹ️" },
   { name: "Contact", href: "/contact", icon: "📞" },
 ];
