@@ -11,47 +11,54 @@ export default function Dashboard() {
     suppliers: 0,
     customers: 0,
     purchases: 0,
+    sales: 0,
   });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let mounted = true;
     const fetchStats = async () => {
       try {
-        const [productsRes, suppliersRes, customersRes, purchasesRes] = await Promise.all([
-          fetch("/api/products", { signal: controller.signal }),
-          fetch("/api/suppliers", { signal: controller.signal }),
-          fetch("/api/customers", { signal: controller.signal }),
-          fetch("/api/purchases", { signal: controller.signal }),
+        const [productsRes, suppliersRes, customersRes, purchasesRes, salesRes] = await Promise.all([
+          fetch("/api/products"),
+          fetch("/api/suppliers"),
+          fetch("/api/customers"),
+          fetch("/api/purchases"),
+          fetch("/api/sales"),
         ]);
 
-        const [productsData, suppliersData, customersData, purchasesData] = await Promise.all([
+        const [productsData, suppliersData, customersData, purchasesData, salesData] = await Promise.all([
           productsRes.json(),
           suppliersRes.json(),
           customersRes.json(),
           purchasesRes.json(),
+          salesRes.json(),
         ]);
+
+        if (!mounted) return;
 
         setStats({
           products: productsData.success ? productsData.data.length : 0,
           suppliers: suppliersData.success ? suppliersData.data.length : 0,
           customers: customersData.success ? customersData.data.length : 0,
           purchases: purchasesData.success ? purchasesData.data.length : 0,
+          sales: salesData.success ? salesData.data.length : 0,
         });
       } catch (error) {
-        // Cleanup aborts are expected when the component unmounts.
-        if (error.name !== "AbortError") {
+        if (mounted) {
           console.error("Failed to fetch stats:", error);
         }
       } finally {
-        if (!controller.signal.aborted) {
+        if (mounted) {
           setLoading(false);
         }
       }
     };
 
     fetchStats();
-    return () => controller.abort();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return (
@@ -106,11 +113,11 @@ export default function Dashboard() {
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-500">Total Purchases</p>
-                    <p className="text-2xl font-bold text-gray-900">{loading ? "..." : stats.purchases}</p>
+                    <p className="text-sm font-medium text-gray-500">Total Sales</p>
+                    <p className="text-2xl font-bold text-gray-900">{loading ? "..." : stats.sales}</p>
                   </div>
-                  <div className="p-3 rounded-full bg-orange-100 text-orange-600">
-                    🛒
+                  <div className="p-3 rounded-full bg-cyan-100 text-cyan-600">
+                    💰
                   </div>
                 </div>
               </div>
@@ -118,7 +125,7 @@ export default function Dashboard() {
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h2>
-              <div className="grid md:grid-cols-5 gap-4">
+              <div className="grid md:grid-cols-6 gap-4">
                 <a
                   href="/products"
                   className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg border border-gray-200 text-indigo-600 hover:bg-indigo-50 hover:border-indigo-200 transition-colors"
@@ -146,6 +153,13 @@ export default function Dashboard() {
                 >
                   <span className="text-2xl">🛒</span>
                   <span className="text-sm font-medium">Purchases</span>
+                </a>
+                <a
+                  href="/sales"
+                  className="flex flex-col items-center justify-center gap-2 p-4 rounded-lg border border-gray-200 text-cyan-600 hover:bg-cyan-50 hover:border-cyan-200 transition-colors"
+                >
+                  <span className="text-2xl">💰</span>
+                  <span className="text-sm font-medium">Sales</span>
                 </a>
                 <a
                   href="/categories"

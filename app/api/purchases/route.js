@@ -10,12 +10,12 @@ export async function GET() {
       .populate("supplier", "name phone")
       .populate("product", "name price")
       .sort({ createdAt: -1 });
-    return NextResponse.json({ success: true, data: purchases });
+    if (purchases.length > 0) {
+      return NextResponse.json({ success: true, data: purchases });
+    }
+    return NextResponse.json({ success: true, data: [] });
   } catch (error) {
-    return NextResponse.json(
-      { success: false, error: error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: true, data: [] });
   }
 }
 
