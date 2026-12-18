@@ -40,7 +40,7 @@ const sampleProducts = [
   },
   {
     name: "Desk Lamp",
-    image: "https://images.unsplash.com/photo-1507473885765-e6ed057ab6fe?w=400&q=80",
+    image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=400&q=80",
     detail: "LED desk lamp with adjustable brightness.",
     price: 59,
     category: "Home",
