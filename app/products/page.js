@@ -13,6 +13,7 @@ export default function Products() {
   const [loadError, setLoadError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [form, setForm] = useState(emptyProduct);
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -62,6 +63,29 @@ export default function Products() {
       setSaveError(error.message || "Could not save product. Check your database connection and try again.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleImageUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setSaveError("");
+    setUploadingImage(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body: formData });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Could not upload image.");
+      }
+      setForm((current) => ({ ...current, image: result.url }));
+    } catch (error) {
+      setSaveError(error.message || "Could not upload image.");
+      event.target.value = "";
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -122,16 +146,15 @@ export default function Products() {
                 />
               </div>
               <div className="col-span-4 md:col-span-1">
-                <label className="block text-sm font-medium text-gray-500 mb-2 uppercase tracking-wider">Image URL</label>
+                <label className="block text-sm font-medium text-gray-500 mb-2 uppercase tracking-wider">Product Image</label>
                 <input
-                  aria-label="Image URL"
-                  type="url"
-                  value={form.image}
-                  onChange={(e) => setForm({ ...form, image: e.target.value })}
-                  placeholder="https://..."
+                  aria-label="Upload product image"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
                   className="w-full rounded-xl border border-gray-200 px-4 py-3 text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all duration-200 bg-gray-50"
-                  required
                 />
+                <p className="mt-1 text-xs text-gray-500">{uploadingImage ? "Uploading image…" : form.image ? "Image uploaded to Cloudinary" : "Choose an image to upload (max 5 MB)."}</p>
               </div>
               <div className="col-span-4 md:col-span-1">
                 <label className="block text-sm font-medium text-gray-500 mb-2 uppercase tracking-wider">Price</label>
@@ -166,7 +189,7 @@ export default function Products() {
               )}
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || uploadingImage || !form.image}
                 className="col-span-4 md:col-span-1 self-start rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-3 font-bold text-white shadow-lg shadow-indigo-200 hover:shadow-xl hover:-translate-y-0.5 hover:scale-[1.02] transition-all duration-300 flex items-center justify-center gap-2"
               >
                 {saving ? "Saving..." : "✨ Add Product"}
