@@ -16,7 +16,14 @@ export default function Contact() {
               Get in touch with us.
             </p>
           </div>
-          <p className="text-center text-gray-600">Contact form coming soon.</p>
+          <div className="text-center text-gray-600 space-y-3">
+            <p>
+              Email: <a className="text-emerald-700 hover:underline" href="mailto:ismailbaloch956@gmail.com">ismailbaloch956@gmail.com</a>
+            </p>
+            <p>
+              Phone: <a className="text-emerald-700 hover:underline" href="tel:03356537879">03356537879</a>
+            </p>
+          </div>
         </div>
       </section>
 
