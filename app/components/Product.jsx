@@ -1,11 +1,15 @@
 import Image from "next/image";
 
 export default function Product({ name, src, detail, category, price }) {
+  const imageSrc = src?.includes("photo-1507473885765-e6ed057ab6fe")
+    ? "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?w=400&q=80"
+    : src;
+
   return (
     <div className="group relative rounded-3xl border border-gray-100 bg-white overflow-hidden hover:border-indigo-200 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 hover-lift">
       <div className="relative overflow-hidden aspect-[4/3] bg-gray-50">
         <Image
-          src={src}
+          src={imageSrc}
           alt={name}
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
