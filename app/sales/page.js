@@ -223,7 +223,7 @@ export default function Sales() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Unit Price</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Unit Price (PKR)</label>
                   <input
                     type="number"
                     value={unitPrice}
@@ -274,7 +274,7 @@ export default function Sales() {
                       <input aria-label="Product name" value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} placeholder="Product name" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
                       <input aria-label="Category" value={newProduct.category} onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })} placeholder="Category" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
                       <input aria-label="Image URL" type="url" value={newProduct.image} onChange={(e) => setNewProduct({ ...newProduct, image: e.target.value })} placeholder="Image URL (https://...)" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
-                      <input aria-label="Selling price" type="number" min="0" step="0.01" value={newProduct.price} onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })} placeholder="Selling price" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
+                      <input aria-label="Selling price in PKR" type="number" min="0" step="0.01" value={newProduct.price} onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })} placeholder="Selling price (PKR)" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
                       <textarea aria-label="Product details" value={newProduct.detail} onChange={(e) => setNewProduct({ ...newProduct, detail: e.target.value })} placeholder="Product details" rows={2} className="md:col-span-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
                     </div>
                     {productError && <p role="alert" className="mt-3 text-sm text-red-700">{productError}</p>}
@@ -313,8 +313,8 @@ export default function Sales() {
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Customer</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Product</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Qty</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Unit Price</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Total</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Unit Price (PKR)</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Total (PKR)</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Status</th>
                     </tr>
                   </thead>
@@ -332,10 +332,10 @@ export default function Sales() {
                         </td>
                         <td className="px-6 py-4 text-gray-600 font-mono">{sale.quantity}</td>
                         <td className="px-6 py-4 text-gray-600 font-mono">
-                          {Number(sale.unitPrice).toLocaleString()}
+                          PKR {Number(sale.unitPrice).toLocaleString("en-PK")}
                         </td>
                         <td className="px-6 py-4 text-gray-600 font-mono font-bold">
-                          {Number(sale.totalAmount).toLocaleString()}
+                          PKR {Number(sale.totalAmount).toLocaleString("en-PK")}
                         </td>
                         <td className="px-6 py-4">
                           <span

@@ -157,7 +157,7 @@ export default function Products() {
                 <p className="mt-1 text-xs text-gray-500">{uploadingImage ? "Uploading image…" : form.image ? "Image uploaded to Cloudinary" : "Choose an image to upload (max 5 MB)."}</p>
               </div>
               <div className="col-span-4 md:col-span-1">
-                <label className="block text-sm font-medium text-gray-500 mb-2 uppercase tracking-wider">Price</label>
+                <label className="block text-sm font-medium text-gray-500 mb-2 uppercase tracking-wider">Price (PKR)</label>
                 <input
                   aria-label="Selling price"
                   type="number"

@@ -28,6 +28,7 @@ export default function Purchases() {
   });
   const [productError, setProductError] = useState("");
   const [savingProduct, setSavingProduct] = useState(false);
+  const [uploadingProductImage, setUploadingProductImage] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -100,6 +101,29 @@ export default function Purchases() {
       setProductError(error.message || "Could not add product.");
     } finally {
       setSavingProduct(false);
+    }
+  };
+
+  const handleProductImageUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setProductError("");
+    setUploadingProductImage(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/upload", { method: "POST", body: formData });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Could not upload product image.");
+      }
+      setNewProduct((current) => ({ ...current, image: result.url }));
+    } catch (error) {
+      setProductError(error.message || "Could not upload product image.");
+      event.target.value = "";
+    } finally {
+      setUploadingProductImage(false);
     }
   };
 
@@ -219,7 +243,7 @@ export default function Purchases() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Unit Price</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Unit Price (PKR)</label>
                   <input
                     type="number"
                     value={unitPrice}
@@ -269,13 +293,17 @@ export default function Purchases() {
                     <div className="grid md:grid-cols-2 gap-4">
                       <input aria-label="Product name" value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} placeholder="Product name" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
                       <input aria-label="Category" value={newProduct.category} onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })} placeholder="Category" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
-                      <input aria-label="Image URL" type="url" value={newProduct.image} onChange={(e) => setNewProduct({ ...newProduct, image: e.target.value })} placeholder="Image URL (https://...)" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
-                      <input aria-label="Selling price" type="number" min="0" step="0.01" value={newProduct.price} onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })} placeholder="Selling price" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
+                      <label className="text-sm text-gray-700">
+                        Product image
+                        <input aria-label="Upload product image" type="file" accept="image/*" onChange={handleProductImageUpload} className="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm" required={!newProduct.image} />
+                        <span className="mt-1 block text-xs text-gray-500">{uploadingProductImage ? "Uploading image..." : newProduct.image ? "Image uploaded" : "Upload an image (max 5 MB)"}</span>
+                      </label>
+                      <input aria-label="Selling price in PKR" type="number" min="0" step="0.01" value={newProduct.price} onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })} placeholder="Selling price (PKR)" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
                       <textarea aria-label="Product details" value={newProduct.detail} onChange={(e) => setNewProduct({ ...newProduct, detail: e.target.value })} placeholder="Product details" rows={2} className="md:col-span-2 w-full rounded-lg border border-gray-300 bg-white px-4 py-2" required />
                     </div>
                     {productError && <p role="alert" className="mt-3 text-sm text-red-700">{productError}</p>}
-                    <button type="button" onClick={handleAddProduct} disabled={savingProduct} className="mt-4 rounded-lg bg-orange-600 px-5 py-2 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
-                      {savingProduct ? "Saving product..." : "Save product and select it"}
+                    <button type="button" onClick={handleAddProduct} disabled={savingProduct || uploadingProductImage || !newProduct.image} className="mt-4 rounded-lg bg-orange-600 px-5 py-2 font-medium text-white hover:bg-orange-700 disabled:opacity-60">
+                      {savingProduct ? "Saving product..." : uploadingProductImage ? "Uploading image..." : "Save product and select it"}
                     </button>
                   </div>
                 )}
@@ -309,8 +337,8 @@ export default function Purchases() {
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Supplier</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Product</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Qty</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Unit Price</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Total</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Unit Price (PKR)</th>
+                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Total (PKR)</th>
                       <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase border-b border-gray-200">Status</th>
                     </tr>
                   </thead>
@@ -328,10 +356,10 @@ export default function Purchases() {
                         </td>
                         <td className="px-6 py-4 text-gray-600 font-mono">{purchase.quantity}</td>
                         <td className="px-6 py-4 text-gray-600 font-mono">
-                          {Number(purchase.unitPrice).toLocaleString()}
+                          PKR {Number(purchase.unitPrice).toLocaleString("en-PK")}
                         </td>
                         <td className="px-6 py-4 text-gray-600 font-mono font-bold">
-                          {Number(purchase.totalAmount).toLocaleString()}
+                          PKR {Number(purchase.totalAmount).toLocaleString("en-PK")}
                         </td>
                         <td className="px-6 py-4">
                           <span

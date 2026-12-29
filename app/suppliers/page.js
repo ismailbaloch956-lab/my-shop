@@ -144,7 +144,7 @@ export default function Suppliers() {
                         <td className="px-6 py-4 text-gray-900 font-medium">{supplier.name}</td>
                         <td className="px-6 py-4 text-gray-600">{supplier.phone}</td>
                         <td className="px-6 py-4 text-gray-600 font-mono">
-                          {supplier.initialBalance.toLocaleString()}
+                          PKR {Number(supplier.initialBalance).toLocaleString("en-PK")}
                         </td>
                         <td className="px-6 py-4 text-gray-400 text-xs">
                           {new Date(supplier.createdAt).toLocaleDateString()}

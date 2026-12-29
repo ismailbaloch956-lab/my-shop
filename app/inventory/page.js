@@ -60,7 +60,7 @@ export default function Inventory() {
                     <tr key={product._id} className="hover:bg-gray-50 transition-colors">
                       <td className="px-6 py-4 text-gray-900 font-medium">{product.name}</td>
                       <td className="px-6 py-4 text-gray-600">{product.category}</td>
-                      <td className="px-6 py-4 text-gray-600 font-mono">${product.price}</td>
+                      <td className="px-6 py-4 text-gray-600 font-mono">PKR {Number(product.price).toLocaleString("en-PK")}</td>
                       <td className="px-6 py-4">
                         <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700">
                           In Stock

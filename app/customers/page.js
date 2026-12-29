@@ -144,7 +144,7 @@ export default function Customers() {
                         <td className="px-6 py-4 text-gray-900 font-medium">{customer.name}</td>
                         <td className="px-6 py-4 text-gray-600">{customer.phone}</td>
                         <td className="px-6 py-4 text-gray-600 font-mono">
-                          {customer.initialBalance.toLocaleString()}
+                          PKR {Number(customer.initialBalance).toLocaleString("en-PK")}
                         </td>
                         <td className="px-6 py-4 text-gray-400 text-xs">
                           {new Date(customer.createdAt).toLocaleDateString()}
